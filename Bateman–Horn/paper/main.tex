@@ -1,0 +1,493 @@
+\begin{document}
+\thispagestyle{opening}
+{\sffamily\bfseries\color{sea}\small\bi{解析数论\quad / \quad 研究预印稿}{ANALYTIC NUMBER THEORY \quad / \quad PREPRINT}}
+\par\vspace{2mm}
+{\raggedright\color{ink}\bfseries\fontsize{21pt}{26pt}\selectfont
+\bi{只在合数上取正值的除数权\\与 Bateman–Horn 猜想}{Composite-supported divisor weights\\and the Bateman--Horn conjecture}\par}
+\vspace{3mm}
+\lab{\bi{摘要}{Abstract.}}
+\bi{我们构造一个在每个素数上为零、在每个合数上为正的除数权。固定各多项式的次数及一个正实参数，该权重的乘积均值猜想与同次数全族的 Bateman–Horn 猜想等价。反向证明在辅助素数处隔离一个剩余类，通过有限插值恢复最高次项，再用固定模数的筛法取出素数元组。我们还给出平均误差判据，以及一条以平面谱比较定理为前提的张量判据。本文没有证明这些猜想的渐近式。}
+{We construct a divisor weight that vanishes at every prime and is positive at every composite. For any prescribed degree vector and any one fixed positive parameter, its product-mean conjecture is equivalent to Bateman--Horn over the entire family of that degree vector. The reverse implication isolates one residue class at each auxiliary prime, recovers a leading coefficient by finite interpolation, and sifts with fixed moduli. We also give an averaged error criterion and a tensor criterion conditional on a planar spectral comparison. The conjectured asymptotics remain open.}
+
+\start{1}{\bi{三个等价命题}{Three equivalent assertions}}
+\bi{设 $\ff=(f_1,\dots,f_r)$，$r\ge1$。各 $f_i\in\Z[t]$ 本原、在 $\Q$ 上不可约、两两不相伴，首项系数为正，次数 $d_i\ge1$。记 $F=\prod_i f_i$，要求每个素数 $p$ 都有 $\rho(p)=\#\{a\bmod p:p\mid F(a)\}<p$。下文称这种多项式组可容许。}
+{Let $\ff=(f_1,\dots,f_r)$, $r\ge1$, consist of pairwise nonassociate primitive polynomials in $\Z[t]$, irreducible over $\Q$, of positive leading coefficients and degrees $d_i\ge1$. Put $F=\prod_i f_i$. We call such a tuple admissible if $\rho(p)=\#\{a\bmod p:p\mid F(a)\}<p$ for every prime $p$.}
+\[
+ D=\sum_i d_i,\qquad \dx=\prod_i d_i,\qquad L=\log X,\qquad
+ \Ex h=\frac1X\sum_{X<n\le 2X}h(n).
+\]
+\bi{取充分大的整数 $X$。对 $m\ge2$，令 $\tau(m)$ 为正除数个数，$P^+(m)$ 为最大素因子。}
+{Take $X$ to be a sufficiently large integer. For $m\ge2$, let $\tau(m)$ count positive divisors and $P^+(m)$ denote the largest prime factor. Define}
+\[
+ U(m)=\frac{2\sum_{a\mid m}\log a\log(m/a)}{\tau(m)\log m},\quad
+ \WL(m)=U(m)e^{-\lambda U(m)},\quad
+ K(n)=\prod_i\frac{f_i(n)}{P^+(f_i(n))}.
+\]
+\lab{\bi{定理 1}{Theorem 1.}}
+\bi{固定次数向量和任意一个 $\lambda>0$。下列三个断言等价。每个断言都要求相应极限对该次数向量下的所有可容许组成立。常数定义见第 2 节。}
+{Fix the degree vector and any one $\lambda>0$. The following assertions are equivalent, each quantified over all admissible tuples of these degrees. Section 2 defines the constants.}
+\begin{align}
+ \PF(X)&=\dx L^r\Ex\ind_{\{f_i(n)\,\text{\bi{均为素数}{all prime}}\}}\longrightarrow\CF, \tag{P}\\
+ \AF(X)&=\dx L^r\Ex\prod_i\WL(f_i(n))\longrightarrow\MF,\tag{A}\\
+ \BF(X)&=\dx L^r\Ex K(n)^{-\lambda}\longrightarrow\NF.\tag{B}
+\end{align}
+\bi{证明只使用经典数论。我们将分别证明 $\mathrm{P}\Rightarrow\mathrm{A}\Rightarrow\mathrm{B}\Rightarrow\mathrm{P}$。只要有一项是素数，(A) 的乘积就消失。反向推导需要变换后的多项式，单个固定组的等价性不在定理范围内。}
+{The proof of $\mathrm{P}\Rightarrow\mathrm{A}\Rightarrow\mathrm{B}\Rightarrow\mathrm{P}$ uses classical number theory. One prime value makes the product in (A) vanish. The converse uses transformed tuples. We make no equivalence claim for an isolated tuple.}
+
+\head{\bi{判据的逻辑关系}{Scope of the criteria}}
+\bi{第 8 节把变换后多项式的误差汇总，得到第四个等价命题 (E)。第 9 至 10 节引入张量判据 (T)，其逆向需要 [3]。第 11 节以 $n^2+1$ 为例计算常数。第 12 节列出 Lean 已检验的步骤。}
+{Section 8 combines errors on transformed tuples into a fourth equivalent assertion (E). Sections 9--10 give a tensor criterion (T) whose converse uses [3]. Section 11 computes the constants for $n^2+1$. Section 12 describes the Lean verification.}
+\newpage
+\start{2}{\bi{局部常数与联合赋值}{Local constants and joint valuations}}
+\bi{记 $b_p=1-\rho(p)/p$。Bateman–Horn 常数的乘积按素数递增排列，收敛至正值，见 [1，定理 5.4.3]。用 $\Z_p$ 上的概率 Haar 测度定义}
+{Set $b_p=1-\rho(p)/p$. The Bateman--Horn product, in increasing prime order, converges to a positive number [1, Thm.~5.4.3]. With probability Haar measure on $\Z_p$, write}
+\[
+ \CF=\prod_p\frac{b_p}{(1-1/p)^r},\qquad
+ \alpha_p(\vv)=\Pr_{x\in\Z_p}\big(v_p(f_i(x))=v_i\ \forall i\big).
+\]
+\bi{对 $\vv\in\Z_{\ge0}^r$，后一概率是模 $p^{1+\max_i v_i}$ 的有限比例。零点集为零测集。特别地 $\alpha_p(\mathbf0)=b_p$。若多个多项式在同一素数处有公共根，必须使用联合概率。对正整数向量 $\kk=(k_1,\ldots,k_r)$ 写}
+{For $\vv\in\Z_{\ge0}^r$ this is a finite proportion modulo $p^{1+\max_i v_i}$. The zeros have measure zero. In particular $\alpha_p(\mathbf0)=b_p$. Joint probabilities matter when several polynomials have a common root at a prime. For $\kk=(k_1,\ldots,k_r)$ with positive integer entries put}
+\[
+ K=\prod_i k_i,\qquad
+ \Nu(\kk)=\prod_{p\mid K}\frac{\alpha_p((v_p(k_i))_i)}{b_p},\qquad \Nu(\one)=1.
+\]
+\bi{字母 $K$ 在对 $\kk$ 求和时表示坐标之积。$K(n)$ 表示具体输入的余因子之积。两种均值的常数为}
+{In sums over $\kk$, the letter $K$ denotes the product of its coordinates. The notation $K(n)$ refers to the observed product of cofactors. Define}
+\[
+ \boxed{\displaystyle
+ \MF=\CF\sum_{\kk}\Nu(\kk)K^{-\lambda}\prod_i\log k_i,\qquad
+ \NF=\CF\sum_{\kk}\Nu(\kk)K^{-\lambda}.}\tag{1}
+\]
+\bi{两式均收敛。事实上，对 $\delta>0$，每个素数处非零向量的总概率为 $\rho(p)/p$，故}
+{Both series converge. Indeed the mass of nonzero vectors at $p$ is $\rho(p)/p$. Thus, for every $\delta>0$,}
+\[
+ \sum_{\kk}\Nu(\kk) K^{-\delta}
+ \le\prod_p\left(1+\frac{\rho(p)}{p b_p}p^{-\delta}\right)<\infty.\tag{2}
+\]
+\bi{这里用到 $\rho(p)\le D$，且除有限多个 $p$ 外 $b_p\ge1/2$。任意固定次对数幂可由任意小的正幂吸收。}
+{Here $\rho(p)\le D$ and $b_p\ge1/2$ outside a finite set. Any fixed power of $\log K$ can be absorbed by an arbitrarily small positive power of $K$.}
+
+\head{\bi{常数的局部积分表示}{An integral representation}}
+\bi{当各 $\Re s_i>0$ 时，定义}
+{For $\Re s_i>0$ for all $i$, define}
+\[
+ Z_{\ff}(\ssv)=\prod_p
+ \frac{\int_{\Z_p}\prod_i |f_i(x)|_p^{s_i}\dd x}{(1-1/p)^r}
+ =\CF\sum_{\kk}\Nu(\kk)\prod_i k_i^{-s_i}.\tag{3}
+\]
+\bi{先提出 $\CF$，余下的乘积由 (2) 局部一致绝对收敛。因此可逐项求导，得到}
+{After extracting $\CF$, the remaining product converges absolutely and locally uniformly by (2). Termwise differentiation gives}
+\[
+ \NF=Z_{\ff}(\lambda\one),\qquad
+ \MF=(-1)^r(\partial_1\cdots\partial_r Z_{\ff})(\lambda\one).
+\]
+\bi{全篇只对已定义的局部积分求导。对整数样本的猜想仅要求一个固定正参数。}
+{Only the local model is differentiated. The empirical assertion (A) is needed at a single fixed positive parameter.}
+
+\head{\bi{与其他判据的联系}{Relation to other approaches}}
+\bi{Ji [4] 用按分母截断的有理频率指数和研究素数值。Zhang、Zeng 与 Wang [5] 研究测试多项式可变时局部和整体平均之间的误差，并在其猜想下导出一致的 Bateman–Horn 公式。本稿先固定每组多项式的系数，再令 $X$ 增长。第 6 节的插值在 $r+1$ 个辅助素数处进行，无须任何跨多项式组的一致收敛假设。}
+{Ji [4] studies prime values via rational-frequency sums truncated by denominator. Zhang, Zeng and Wang [5] study errors between local and global averages for varying test polynomials and deduce a uniform Bateman--Horn formula under their conjecture. Here each tuple has fixed coefficients as $X$ grows. Interpolation in Section 6 uses $r+1$ auxiliary primes and requires no convergence hypothesis uniform over tuples.}
+\newpage
+\start{3}{\bi{余因子的一致筛上界}{A uniform upper bound for cofactors}}
+\bi{设 $k_i(n)=f_i(n)/P^+(f_i(n))$，$\kk(n)=(k_i(n))_i$，定义}
+{Set $k_i(n)=f_i(n)/P^+(f_i(n))$, $\kk(n)=(k_i(n))_i$, and}
+\[
+ R_X(\kk)=\dx L^r\Ex\ind_{\{\kk(n)=\kk\}} .
+\]
+\lab{\bi{引理 2}{Lemma 2.}}
+\bi{当 $K\le X^{1/8}$ 时一致有 $R_X(\kk)\ll_{\ff}\Nu(\kk)$。对每个固定 $\delta>0$ 和 $Y\ge1$，}
+{Uniformly for $K\le X^{1/8}$ one has $R_X(\kk)\ll_{\ff}\Nu(\kk)$. For each fixed $\delta>0$ and $Y\ge1$,}
+\[
+ \sum_{K>Y}R_X(\kk)K^{-\delta}\ll_{\ff,\delta}Y^{-\delta/2}.\tag{4}
+\]
+\proofnameb
+\bi{若 $K\le X^{1/8}$，每个最大素因子均 $\gg_{\ff}X^{7/8}$，故大于 $K$。令 $Q=K\operatorname{rad}(K)\le X^{1/4}$。在每个 $p\mid K$ 处，$f_i(n)$ 的赋值必须恰好是 $v_p(k_i)$。由中国剩余定理，允许的模 $Q$ 类所占比例为 $\prod_{p\mid K}\alpha_p((v_p(k_i))_i)$。}
+{If $K\le X^{1/8}$, each largest prime factor is $\gg_{\ff}X^{7/8}$ and exceeds $K$. Put $Q=K\operatorname{rad}(K)\le X^{1/4}$. At every $p\mid K$ we must have $v_p(f_i(n))=v_p(k_i)$ for all $i$. By the Chinese remainder theorem the fraction of permitted classes modulo $Q$ is $\prod_{p\mid K}\alpha_p((v_p(k_i))_i)$.}
+
+\bi{在一个允许类上写 $n=Qt+a$。令 $Z=X^{1/10}$，$z=X^{1/(50D)}$，$P=\prod_{p\le z,\,p\nmid Q}p$。所计的点避开所有 $p\mid P$ 的根。取}
+{On a permitted class write $n=Qt+a$. Put $Z=X^{1/10}$, $z=X^{1/(50D)}$ and $P=\prod_{p\le z,\,p\nmid Q}p$. The points counted avoid all roots at the primes dividing $P$. Set}
+\[
+ u_p(t)=\frac{\rho(p)/p-\ind_{\{p\mid F(Qt+a)\}}}{b_p},\qquad
+ h_p=\frac{\rho(p)}{p b_p},\qquad
+ S(t)=\sum_{\substack{d\mid P\\d\le Z}}\prod_{p\mid d}u_p(t),\quad
+ G=\sum_{\substack{d\mid P\\d\le Z}}\prod_{p\mid d}h_p .
+\]
+\bi{模 $p$ 上，$u_p$ 的均值为零，均方为 $h_p$。因而 $S^2$ 的周期均值为 $G$，而在避开全部根的点 $S=G$。展开平方时，每对 $d,e$ 的项周期至多为 $[d,e]\le Z^2$，绝对值 $\ll_\ff1$，因为只有有限个 $h_p>1$。各项的区间端点误差之和为 $O_\ff(Z^4)$。该类中所计点数至多为}
+{The mean of $u_p$ modulo $p$ is zero and its mean square is $h_p$. The periodic mean of $S^2$ is therefore $G$, while $S=G$ at a surviving point. Each pair $d,e$ in the square has period dividing $[d,e]\le Z^2$ and size $O_\ff(1)$, since only finitely many $h_p$ exceed one. The total endpoint error is $O_\ff(Z^4)$. The count in this class is at most}
+\[
+ G^{-2}\big((X/Q)G+O_\ff(Z^4)\big)\ll_\ff X/(QG).
+\]
+\bi{以 $\prod_{p\mid P}(1+h_p)$ 归一化完整除数和，$\log d$ 的期望至多为 $D\sum_{p\le z}(\log p)/p=L/50+O_\ff(1)$。由 Markov 不等式，$G\ge\frac12\prod_{p\mid P}b_p^{-1}$。由 $\CF$ 收敛及 Mertens 乘积公式，$\prod_{p\le z}b_p\asymp_\ff L^{-r}$。求和各类得到第一条结论。}
+{Normalize the full divisor sum by $\prod_{p\mid P}(1+h_p)$. The expectation of $\log d$ is at most $D\sum_{p\le z}(\log p)/p=L/50+O_\ff(1)$. Markov's inequality yields $G\ge\frac12\prod_{p\mid P}b_p^{-1}$. Convergence of $\CF$ and Mertens' product formula give $\prod_{p\le z}b_p\asymp_\ff L^{-r}$. Summing over the classes proves the first bound.}
+
+\bi{由 (2) 控制 $K\le X^{1/8}$ 的部分，更大部分用 $\sum R_X=\dx L^r$，得 $\sum R_X K^{-\delta/2}\ll_{\ff,\delta}1$。在 $K>Y$ 时再提出 $Y^{-\delta/2}$ 即得 (4)。}
+{Use (2) up to $X^{1/8}$ and $\sum R_X=\dx L^r$ beyond it. This gives $\sum R_XK^{-\delta/2}\ll_{\ff,\delta}1$. Extract $Y^{-\delta/2}$ on $K>Y$ to get (4).}\qedb
+\newpage
+\start{4}{\bi{除数权与最大素因子}{Divisor weights and largest prime factors}}
+\bi{对 $m\ge2$，若 $a\mid m$ 且 $1<a<m$，则 $a$ 在 $U(m)$ 中给出严格正项。其余各项非负。故 $\WL(m)>0$ 当且仅当 $m$ 为合数。以下估计解释这种权重怎样记录最大素因子之外的信息。}
+{Any divisor strictly between 1 and $m$ gives a positive summand in $U(m)$, and all summands are nonnegative. Thus $\WL(m)>0$ exactly for composite $m\ge2$. The next estimate identifies the information the weight retains about the cofactor.}
+
+\lab{\bi{引理 3}{Lemma 3.}}
+\bi{设 $p=P^+(m)$，$k=m/p$，$u=\log k$，$v=\log m$。则}
+{Let $p=P^+(m)$, $k=m/p$, $u=\log k$ and $v=\log m$. Then}
+\[
+ \frac{u}{3}\le U(m)\le u,\qquad 0\le u-U(m)\le\frac{2u^2}{v}.\tag{5}
+\]
+\proofnameb
+\bi{从 $m$ 的正除数中均匀选取 $a$。各素因子的指数独立均匀，故 $\log a$ 的均值为 $v/2$，方差为下式 [2]。}
+{Choose $a$ uniformly from the divisors of $m$. The prime exponents are independent and uniform, so $\log a$ has mean $v/2$ and variance given by the familiar formula [2].}
+\[
+ V(m)=\frac1{12}\sum_{\ell^j\parallel m}j(j+2)(\log\ell)^2,
+ \qquad U(m)=\frac{v^2-4V(m)}{2v}.
+\]
+\bi{后一等式由展开 $\log a\log(m/a)$ 得到。最大素因子所在项给出 $4V(m)\ge(\log p)^2$。另一方面，$\sum(j\log\ell)^2\le v^2$ 且 $\sum j(\log\ell)^2\le v\log p$，所以 $4V(m)\le(v^2+2v\log p)/3$。这就给出第一组界。}
+{The second identity follows by expanding $\log a\log(m/a)$. The term at $p$ gives $4V(m)\ge(\log p)^2$. Since $\sum(j\log\ell)^2\le v^2$ and $\sum j(\log\ell)^2\le v\log p$, we also have $4V(m)\le(v^2+2v\log p)/3$. These yield the first two bounds.}
+
+\bi{若 $p\nmid k$，则 $4V(m)=(\log p)^2+4V(k)$，其中 $V(1)=0$。因此 $u-U(m)=(u^2+4V(k))/(2v)\le u^2/v$。若 $p\mid k$，直接用 $u\ge v/2$ 及 $u-U(m)\le u$。}
+{If $p\nmid k$, then $4V(m)=(\log p)^2+4V(k)$ with $V(1)=0$. Hence $u-U(m)=(u^2+4V(k))/(2v)\le u^2/v$. If $p\mid k$, use $u\ge v/2$ and $u-U(m)\le u$.}\qedb
+
+\head{\bi{统一替换}{Uniform replacement}}
+\bi{在 $[u/3,u]$ 上，$t e^{-\lambda t}$ 的导数绝对值至多为 $(1+\lambda u)e^{-\lambda u/3}$。由中值定理，}
+{The derivative of $t e^{-\lambda t}$ has absolute value at most $(1+\lambda u)e^{-\lambda u/3}$ on $[u/3,u]$. The mean value theorem gives}
+\[
+ \big|\WL(m)-k^{-\lambda}\log k\big|
+ \ll_\lambda\frac{k^{-\lambda/6}}{\log m},\qquad
+ \WL(m)+k^{-\lambda}\log k\ll_\lambda k^{-\lambda/6}.
+\]
+\bi{逐因子替换，使用 $\log f_i(n)\gg_\ff L$ 及引理 2 的总量界，得到}
+{Replace one factor at a time, using $\log f_i(n)\gg_\ff L$ and the bounded moment in Lemma 2. We obtain}
+\[
+ \AF(X)=\sum_{\kk}R_X(\kk)K^{-\lambda}\prod_i\log k_i
+                      +O_{\ff,\lambda}(L^{-1}).\tag{6}
+\]
+\bi{误差只比较两种样本权重，并未估计 (A) 的收敛速度。}
+{The error compares two sample weights. It gives no rate for the conjectural limit in (A).}
+\newpage
+\start{5}{\bi{从素数元组到合数权均值}{From prime tuples to composite weights}}
+\lab{\bi{命题 4}{Proposition 4.}}
+\bi{若同次数全族满足 (P)，则对每个固定的 $\kk$ 有}
+{If (P) holds throughout the degree family, then for every fixed $\kk$,}
+\[
+ R_X(\kk)\longrightarrow \CF\Nu(\kk).\tag{7}
+\]
+\proofnameb
+\bi{取 $Q=K\operatorname{rad}(K)$，记 $\mathcal A$ 为第 3 节中赋值条件允许的模 $Q$ 类的代表元集。对 $a\in\mathcal A$ 定义}
+{Take $Q=K\operatorname{rad}(K)$ and let $\mathcal A$ represent the classes modulo $Q$ allowed by the valuations in Section 3. For $a\in\mathcal A$ put}
+\[
+ g_{i,a}(t)=f_i(Qt+a)/k_i.
+\]
+\bi{常数项可由赋值条件整除，其他系数均为 $Q$ 的倍数，故商多项式有整系数。可逆有理仿射代换及非零常数倍保持不可约性和两两不相伴性。次数与首项符号均不变。}
+{The constant term is divisible by $k_i$ by the valuation conditions. All other coefficients are divisible by $Q$. Hence the quotients have integer coefficients. An invertible rational affine substitution and nonzero rescalings preserve irreducibility and pairwise nonassociation. Degrees and leading signs are unchanged.}
+
+\bi{若 $p\mid K$，则 $p^{1+v_p(k_i)}\mid Q$。故 $g_{i,a}$ 在模 $p$ 下恒为非零常数。若 $p\nmid K$，代换模 $p$ 可逆，根数不变。于是各商多项式本原，全组可容许，且}
+{If $p\mid K$ then $p^{1+v_p(k_i)}\mid Q$. Thus $g_{i,a}$ is a nonzero constant modulo $p$. If $p\nmid K$, the substitution modulo $p$ is invertible and the root count is unchanged. This proves primitivity and admissibility, with}
+\[
+ C_{\ggp_a}=\CF\prod_{p\mid K}b_p^{-1}.
+\]
+\bi{固定 $\kk$ 后，对充分大的 $X$，条件 $\kk(n)=\kk$ 等价于 $n=Qt+a$ 落在允许类且各 $g_{i,a}(t)$ 都为素数。因为这些商都大于 $K$，它们必为对应多项式值的最大素因子。}
+{For fixed $\kk$ and large $X$, the event $\kk(n)=\kk$ is exactly that $n=Qt+a$ is in an allowed class and every quotient is prime. The quotients exceed $K$, so each such prime is the largest prime factor of its corresponding value.}
+
+\bi{按 (P) 计数，每类的归一化贡献趋于 $C_{\ggp_a}/Q$。用 $\lfloor X/Q\rfloor$ 代换端点只改变有界个输入，且 $\log(X/Q)/L\to1$。因此}
+{By (P) the normalized contribution of a class tends to $C_{\ggp_a}/Q$. Passing to the dyadic interval based at $\lfloor X/Q\rfloor$ changes boundedly many inputs, and $\log(X/Q)/L\to1$. Thus}
+\[
+ \lim_X R_X(\kk)=\frac{\#\mathcal A}{Q}\CF\prod_{p\mid K}b_p^{-1}
+ =\CF\Nu(\kk).
+\]
+\bi{若无允许类，两边均为零。}{If there are no allowed classes both sides vanish.}\qedb
+
+\head{\bi{完成正向推导}{Completing the forward implication}}
+\bi{在 (6) 中先取 $K\le Y$，逐项用 (7)，再令 $Y\to\infty$。因 $K^{-\lambda}\prod_i\log k_i\ll_{\lambda,r}K^{-\lambda/2}$，(2) 和 (4) 控制两侧尾项，得到 (A)。省去对数乘积也得到 (B)。这一步没有要求 (P) 关于随 $X$ 变化的系数一致成立。}
+{Restrict (6) to $K\le Y$, apply (7) and then send $Y$ to infinity. Since $K^{-\lambda}\prod_i\log k_i\ll_{\lambda,r}K^{-\lambda/2}$, (2) and (4) control both tails, giving (A). Omitting the logarithms gives (B) as well. No uniformity of (P) in growing coefficients is used.}
+\newpage
+\start{6}{\bi{通过放大和插值恢复余因子均值}{Dilation and interpolation}}
+\bi{现假设全族满足 (A)。选不整除任何首项系数的素数 $q$，令}
+{Assume (A) for the family. For a prime $q$ dividing no leading coefficient put}
+\[
+ g_i(t)=q^{d_i}f_i(t/q),\qquad g_{i,c}(t)=g_i(qt+c)\quad(1\le c<q).
+\]
+\bi{这些多项式有整系数。模 $q$ 时 $g_i$ 是非零系数乘 $t^{d_i}$，$g_{i,c}$ 恒非零。其他素数处根数不变。于是 $\ggp$ 和 $\ggp_c$ 都是同次数向量的可容许组。零类上的 $g_i(qt)$ 有固定因子，故只对整体及非零类应用 (A)。}
+{The polynomials are integral. Modulo $q$, each $g_i$ is a nonzero multiple of $t^{d_i}$ and each $g_{i,c}$ is a nonzero constant. Other primes retain their root counts. Both $\ggp$ and $\ggp_c$ are admissible tuples of the same degrees. Since $g_i(qt)$ has a fixed factor, we apply (A) only to the full tuple and its nonzero classes.}
+\[
+ T_q(X)=q^{\lambda D}\left[q\left(\frac L{\log(qX)}\right)^r A_{\lambda,\ggp}(qX)
+                  -\sum_{c=1}^{q-1}A_{\lambda,\ggp_c}(X)\right].
+\]
+\bi{减去非零类后，除端点误差 $O_{\ff,q,\lambda}(L^r/X)$ 外，剩下 $q^{\lambda D}\dx L^r\Ex\prod_i\WL(q^{d_i}f_i(n))$。当每个 $P^+(f_i(n))>q$ 时，新余因子为 $q^{d_i}k_i(n)$。否则某个原余因子及对应新余因子均 $\gg_{\ff,q} X$。由第 4 节的一致界，这些例外点对两种表达式的贡献均为 $O_{\ff,q,\lambda}(L^rX^{-\lambda/6})$。其余点逐项替换并用引理 2，得到}
+{Subtracting the nonzero classes leaves $q^{\lambda D}\dx L^r\Ex\prod_i\WL(q^{d_i}f_i(n))$ up to $O_{\ff,q,\lambda}(L^r/X)$ from endpoints. When all $P^+(f_i(n))>q$, the new cofactors are $q^{d_i}k_i(n)$. Otherwise one old cofactor and its replacement are both $\gg_{\ff,q} X$. By Section 4 the exceptional inputs contribute $O_{\ff,q,\lambda}(L^rX^{-\lambda/6})$ in both expressions. Applying the uniform replacement and Lemma 2 to the remaining inputs gives}
+\[
+ \begin{split}
+ \calP_X(t)&=\sum_{\kk}R_X(\kk)K^{-\lambda}\prod_i(d_i t+\log k_i),\\
+ T_q(X)&=\calP_X(\log q)+O_{\ff,q,\lambda}(L^{-1}).
+ \end{split}\tag{8}
+\]
+\bi{局部模型也满足精确恒等式}
+{The local model satisfies the exact identity}
+\[
+ q Z_{\ggp}(\ssv)-\sum_{c=1}^{q-1}Z_{\ggp_c}(\ssv)
+        =q^{-\sum_i d_i s_i}Z_{\ff}(\ssv).\tag{9}
+\]
+\bi{在 $\ell\ne q$ 处代换保持 Haar 测度，缩放为单位。在 $q$ 处按剩余类分解积分，相减后只剩 $g_i(qx)=q^{d_i}f_i(x)$。对 (9) 施加 $(-1)^r\partial_1\cdots\partial_r$，在 $\lambda\one$ 取值再乘 $q^{\lambda D}$。由 (A)，}
+{Away from $q$ the changes preserve Haar measure and the scalars are units. At $q$, splitting the integral into residue classes leaves $g_i(qx)=q^{d_i}f_i(x)$. Apply $(-1)^r\partial_1\cdots\partial_r$ to (9), evaluate at $\lambda\one$ and multiply by $q^{\lambda D}$. By (A),}
+\[
+ T_q(X)\to\calP_\infty(\log q),\qquad
+ \calP_\infty(t)=\CF\sum_{\kk}\Nu(\kk)K^{-\lambda}\prod_i(d_i t+\log k_i).
+\]
+\bi{两多项式的次数均不超过 $r$。取 $r+1$ 个不同的上述素数，令 $t_j=\log q_j$。Lagrange 插值给出}
+{Both polynomials have degree at most $r$. Choose $r+1$ distinct such primes and set $t_j=\log q_j$. Lagrange interpolation yields}
+\[
+ \dx\,\BF(X)=\sum_{j=0}^r\frac{T_{q_j}(X)}{\prod_{l\ne j}(t_j-t_l)}+O_{\ff,\lambda,\{q_j\}}(L^{-1})
+       \longrightarrow [t^r]\calP_\infty(t)=\dx\,\NF .
+\]
+\bi{这就证明了 (B)。}{This proves (B).}\qedb
+\newpage
+\start{7}{\bi{固定模数筛与素数元组的恢复}{Recovering prime tuples with a fixed sieve}}
+\bi{假设同次数全族满足 (B)。取整数 $z\ge2$，令 $W=\prod_{p\le z}p$，并令 $\mathcal A_z$ 为满足 $\gcd(F(a),W)=1$ 的模 $W$ 剩余类代表元集。考虑}
+{Assume (B) for the whole degree family. For an integer $z\ge2$ put $W=\prod_{p\le z}p$. Let $\mathcal A_z$ represent the residue classes $a$ modulo $W$ with $\gcd(F(a),W)=1$. Consider}
+\[
+ B^{(z)}(X)=\dx L^r\Ex\left[K(n)^{-\lambda}\ind_{\{\gcd(F(n),W)=1\}}\right].
+\]
+\bi{对 $a\in\mathcal A_z$，写 $\hh_a(t)=\ff(Wt+a)$。在 $p\le z$ 处，每个分量都取单位值。在 $p>z$ 处，仿射代换保持 Haar 测度。与第 5 节相同，这些多项式本原，整组可容许且次数不变。由中国剩余定理和局部常数的定义，}
+{For $a\in\mathcal A_z$ write $\hh_a(t)=\ff(Wt+a)$. At $p\le z$ every component takes unit values. At $p>z$ the affine map preserves Haar measure. As in Section 5 these polynomials are primitive and the tuple is admissible with the same degrees. The Chinese remainder theorem and the local factors give}
+\[
+ \frac{\#\mathcal A_z}{W}=\prod_{p\le z}b_p,\qquad
+ C_{\hh_a}=\CF\prod_{p\le z}b_p^{-1},\qquad
+ \nu_{\hh_a}(\kk)=\Nu(\kk)\ind_{\{\gcd(K,W)=1\}}.
+\]
+\bi{固定 $z$，逐类应用 (B)。和第 5 节一样，缩放区间只引入趋于零的误差。允许类的比例恰好抵消常数的变化，故}
+{For fixed $z$ apply (B) to each class. Rescaling the interval introduces a vanishing error as in Section 5. The proportion of allowed classes cancels the change in the constant, so}
+\[
+ B^{(z)}(X)\longrightarrow B_\infty^{(z)}
+     =\CF\sum_{\gcd(K,W)=1}\Nu(\kk)K^{-\lambda}.\tag{10}
+\]
+\head{\bi{两个极限的次序}{Order of limits}}
+\bi{固定 $z$ 后，充分大的 $X$ 上所有素数元组均通过筛选，且 $K(n)=1$。其余通过的点都有 $K(n)>z$，因为 $K(n)>1$ 且 $K(n)\mid F(n)$。分别用 (4) 和 (2)，可得}
+{For fixed $z$ and sufficiently large $X$, every prime tuple passes the sieve and has $K(n)=1$. Every other survivor has $K(n)>z$ because $K(n)>1$ divides $F(n)$. By (4) and (2), respectively,}
+\[
+ \begin{aligned}
+ 0\le B^{(z)}(X)-\PF(X)&\ll_{\ff,\lambda}z^{-\lambda/2},\\
+ 0\le B_\infty^{(z)}-\CF&\ll_{\ff,\lambda}z^{-\lambda/2}.
+ \end{aligned}
+\]
+\bi{由 (10)，先取 $X\to\infty$ 的上极限，再令 $z\to\infty$，即得 (P)。定理 1 得证。}
+{Use (10), take the upper limit in $X$ first, and then let $z\to\infty$. This proves (P) and completes Theorem 1.}\qedb
+
+\bi{通常的累计计数式为}
+{The usual cumulative form is}
+\[
+ \#\{1\le n\le x:\ \forall i,\ f_i(n)\ \text{\bi{为素数}{is prime}}\}
+ \sim\frac{\CF x}{\dx(\log x)^r}.
+\]
+\bi{相邻端点相减即得 (P)。反向按二进区间求和，忽略 $\sqrt x$ 以下的输入。在其余区间上，归一化后第 $j$ 项由常数乘 $2^{-j}$ 控制，故可逐项取极限。}
+{Subtracting at adjacent endpoints gives (P). Conversely sum over dyadic intervals down to $\sqrt x$ and discard the remaining inputs. After normalization the $j$th term is bounded by a constant times $2^{-j}$, allowing termwise passage to the limit.}
+
+\bi{更一般地，定理 1 适用于对第 5 至 7 节所用的整商、放大及剩余类代换封闭的任意非空子族。}
+{Theorem 1 also holds on any nonempty subfamily closed under the integral quotients, dilations and residue substitutions used in Sections 5--7.}
+\newpage
+\start{8}{\bi{变换后多项式的平均误差判据}{An averaged error criterion}}
+\bi{对任意可容许组定义}
+{For any admissible tuple define}
+\[
+ e(\hh)=\limsup_{X\to\infty}|A_{\lambda,\hh}(X)-M_{\lambda,\hh}|,\qquad
+ e_P(\ff)=\limsup_{X\to\infty}|\PF(X)-\CF|.
+\]
+\bi{由第 2 至 4 节两者均有限。取整数 $z\ge2$ 大于各 $f_i$ 的首项系数。沿用第 7 节的 $W,\mathcal A_z,\hh_a$。对 $0\le j\le r$，取下列区间中最小的素数，存在性由 Bertrand 定理保证。}
+{Both quantities are finite by Sections 2--4. Take an integer $z\ge2$ exceeding the leading coefficients of the $f_i$. Retain $W,\mathcal A_z,\hh_a$ from Section 7. For $0\le j\le r$ take the least prime in the following interval, which exists by Bertrand's postulate.}
+\[
+ 4^jz<q_j\le 2\cdot4^jz .
+\]
+\bi{因 $q_j>z$，它不整除 $W$ 及 $\hh_a$ 的任一首项系数。对 $\hh_a$ 使用第 6 节的两种变换，得 $\ggp_{a,j}$ 和 $\ggp_{a,j,c}$。定义}
+{Since $q_j>z$, it divides neither $W$ nor any leading coefficient of $\hh_a$. Apply both transformations of Section 6 to $\hh_a$ with $q=q_j$, obtaining $\ggp_{a,j}$ and $\ggp_{a,j,c}$. Put}
+\[
+ E_z=\frac{1}{(r+1)\#\mathcal A_z}
+ \sum_{a\in\mathcal A_z}\sum_{j=0}^r
+ \left[e(\ggp_{a,j})+\frac{1}{q_j}\sum_{c=1}^{q_j-1} e(\ggp_{a,j,c})\right].
+\]
+\lab{\bi{定理 5}{Theorem 5.}}
+\bi{无须假设 (P)、(A) 或 (B)，对所有充分大的整数 $z$ 有}
+{Without assuming (P), (A) or (B), for all sufficiently large integers $z$ one has}
+\[
+ \boxed{\displaystyle e_P(\ff)\ll_{\ff,\lambda}
+ z^{-\lambda/2}+\frac{z^{1+\lambda D}}{(\log z)^r}E_z.}\tag{11}
+\]
+\proofnameb
+\bi{从第 6 节的插值公式减去由 (9) 给出的常数版本。因 $|\log q_j-\log q_l|\ge\log2$ 对 $j\ne l$ 成立，插值系数的绝对值至多为 $(\log2)^{-r}$。固定 $z$ 后，(8) 的误差趋于零，故}
+{Subtract the constant version given by (9) from the interpolation formula of Section 6. Since $|\log q_j-\log q_l|\ge\log2$ for $j\ne l$, each coefficient has modulus at most $(\log2)^{-r}$. With $z$ fixed, the error in (8) vanishes. Thus}
+\[
+ \begin{split}
+ &\limsup_X|B_{\lambda,\hh_a}(X)-N_{\lambda,\hh_a}|\\
+ &\quad\ll_r\sum_{j=0}^r q_j^{1+\lambda D}
+ \left[e(\ggp_{a,j})+\frac1{q_j}\sum_{c=1}^{q_j-1}e(\ggp_{a,j,c})\right].
+ \end{split}
+\]
+\bi{对 $a$ 求和并除以 $W$ 即控制 $B^{(z)}(X)-B_\infty^{(z)}$ 的绝对值上极限。用 $q_j\ll_r z$ 及 $\#\mathcal A_z/W\ll_\ff(\log z)^{-r}$，再加上第 7 节的两条尾界即得 (11)。}
+{Sum over $a$ and divide by $W$ to bound the limsup of $|B^{(z)}(X)-B_\infty^{(z)}|$. Use $q_j\ll_r z$ and $\#\mathcal A_z/W\ll_\ff(\log z)^{-r}$, then add the two tails of Section 7 to obtain (11).}\qedb
+
+\lab{\bi{平均误差猜想}{Averaged error conjecture.}}
+\bi{对给定次数向量的每个可容许组，}
+{For every admissible tuple of the prescribed degrees,}
+\[
+ \liminf_{z\to\infty}\frac{z^{1+\lambda D}}{(\log z)^r} E_z=0.\tag{E}
+\]
+\bi{对单个目标组，(E) 已足以推出该组的 (P)。对全族，(P) 推出 (A)，进而每个 $E_z$ 都为零。因此 (E) 也与定理 1 的三个断言等价。}
+{For an individual target, (E) suffices for (P) at that target. For the whole family, (P) implies (A), making every $E_z$ zero. Hence (E) is equivalent to the assertions of Theorem 1 on the family.}
+\newpage
+\start{9}{\bi{合数权均值的三阶张量表示}{A three-way tensor for the divisor mean}}
+\bi{以下两节给出一个几何判据。先用有限 Fourier 变换把均值放到张量对角线上。记}
+{We next give a geometric criterion. A finite Fourier transform places the mean on the diagonal of a tensor. Write}
+\[
+ v_n=\dx L^r\prod_i\WL(f_i(n))-\MF,\qquad a_X=\Ex v_n,\qquad
+ N=\lfloor X^{1/9}\rfloor,\quad B=2N^2+1.
+\]
+\bi{令 $e_i$ 为标准基向量。对 $0\le i,j,k<N$，定义}
+{Let $e_i$ denote the standard basis vectors. For $0\le i,j,k<N$ put}
+\[
+ \begin{split}
+ H_{ijk}&=(i-k)+B(j-k)+B^2(i^2-k^2)+B^3(j^2-k^2),\\
+ (\calT_X)_{ijk}&=\Ex\big[v_n\cos(2\pi nH_{ijk}/X)\big],\qquad
+ D_N=\sum_{i=0}^{N-1}e_i^{\otimes3}.
+ \end{split}
+\]
+\bi{因为 $H_{ijk}$ 是分别只依赖 $i,j,k$ 的三项之和，对每个固定 $n$，余弦数组是一个复简单张量的实部。}
+{Since $H_{ijk}$ splits into terms depending separately on $i,j,k$, for each fixed $n$ the cosine array is the real part of a simple complex tensor.}
+
+\head{\bi{非对角项的估计}{Bounding the off-diagonal part}}
+\bi{由 $|H_{ijk}|\ll N^8=o(X)$，当 $X$ 充分大时可从模 $X$ 的值恢复整数 $H_{ijk}$。四个有符号的 $B$ 进制数字都落在 $(-B/2,B/2)$ 内，因而唯一。若 $i\ne k$，用 $(i^2-k^2)/(i-k)=i+k$ 和 $i-k$ 恢复 $i,k$，再恢复 $j$。若 $i=k$ 但 $j\ne k$，则对 $j,k$ 同理。}
+{As $|H_{ijk}|\ll N^8=o(X)$, for large $X$ its residue modulo $X$ determines the integer. The four signed base-$B$ digits lie in $(-B/2,B/2)$ and are unique. If $i\ne k$, recover $i,k$ from $(i^2-k^2)/(i-k)=i+k$ and $i-k$, then recover $j$. If $i=k$ but $j\ne k$, use $j,k$ in the same way.}
+
+\bi{所以零频恰好对应对角线，所有非对角频率互异。用 $\|\cdot\|_F$ 表示 Frobenius 范数。由离散 Parseval 等式和 $0\le\WL(m)\le1/(e\lambda)$，}
+{Thus zero occurs precisely on the diagonal and all off-diagonal frequencies are distinct. With the Frobenius norm $\|\cdot\|_F$, discrete Parseval and $0\le\WL(m)\le1/(e\lambda)$ give}
+\[
+ \|\calT_X-a_XD_N\|_F^2
+ \le\sum_{h\bmod X}\left|\Ex v_n e^{2\pi inh/X}\right|^2
+ =\Ex |v_n|^2\ll_{\ff,\lambda} L^{2r}=o(N).\tag{12}
+\]
+\head{\bi{允许的三角形表示}{Allowed triangle representations}}
+\bi{设 $b=\lceil\log_2 X\rceil$。令 $S$ 为下列形式的有限和，允许空和。每一项的三个内部维数 $A_\ell,B_\ell,C_\ell$ 均为正整数。}
+{Put $b=\lceil\log_2 X\rceil$. Allow a finite sum $S$ of the following form, including the empty sum. Its internal dimensions $A_\ell,B_\ell,C_\ell$ are positive integers.}
+\[
+ S_{ijk}=\sum_\ell\sum_{u=1}^{A_\ell}\sum_{v=1}^{B_\ell}\sum_{w=1}^{C_\ell}
+ U^\ell_{iuw}V^\ell_{juv}Z^\ell_{kvw},\qquad
+ \sum_\ell(A_\ell B_\ell C_\ell)^{2/3}\le N^{3/4}.
+\]
+\bi{每个内部指标由两个顶点共享。因子可取复数，最终 $S$ 的条目必须属于 $2^{-b}\Z$。再允许一个同形数组 $G$，条目属于 $2^{31b}\Z$，不限制其范数。}
+{Each internal index is shared by two vertices. The factors may be complex, but the final entries of $S$ must lie in $2^{-b}\Z$. Also allow an array $G$ of the same shape with entries in $2^{31b}\Z$ and unrestricted norm.}
+
+\bi{对以上所有 $S,G$ 定义逼近误差与张量猜想。与前面一样，猜想要求极限对同次数全族成立。}
+{The approximation error and tensor conjecture are defined below. As before the assertion ranges over the entire degree family.}
+\[
+ \eta_X=\inf_{S,G}\frac{\|\calT_X-S-G\|_F}{\sqrt N}
+ \longrightarrow 0.\tag{T}
+\]
+\newpage
+\start{10}{\bi{依赖平面谱比较的双边界}{Bounds using a planar spectral comparison}}
+\lab{\bi{定理 6（条件性）}{Theorem 6 (conditional).}}
+\bi{假设 [3，定理 1.1] 的平面谱比较成立。对每个可容许组，}
+{Assume the planar spectral comparison of [3, Thm.~1.1]. For every admissible tuple,}
+\[
+ \boxed{\displaystyle c_* e(\ff)\le\limsup_{X\to\infty}\eta_X\le e(\ff),\qquad
+ c_*=\frac{2^{\,1/9-1/32}-1}{3}>0.}\tag{13}
+\]
+\bi{因此在该前提下，(T) 与同次数全族的 (P) 等价。上界无条件成立。}
+{Consequently (T) is equivalent to (P) on the degree family under this assumption. The upper bound is unconditional.}
+
+\proofnameb
+\bi{取 $S=G=0$，由 (12) 及 $\|D_N\|_F=\sqrt N$ 得到上界。下界只需处理 $e(\ff)>0$。取 $|a_X|\to e(\ff)$ 的子序列，并取归一化误差至多为 $\eta_X+1/N$ 的表示。令 $h=\lceil\sqrt b\rceil$，取 $2^{-h}\Z$ 中最接近 $1/a_X$ 的数 $s$。由 (12)，}
+{For the upper bound use $S=G=0$, (12) and $\|D_N\|_F=\sqrt N$. For the lower bound suppose $e(\ff)>0$. Take a subsequence with $|a_X|\to e(\ff)$ and representations with normalized error at most $\eta_X+1/N$. Set $h=\lceil\sqrt b\rceil$ and take $s$ nearest to $1/a_X$ in $2^{-h}\Z$. By (12),}
+\[
+ D_N=sS+sG+J,\qquad
+ \|J\|_F/\sqrt N\le |1-sa_X|+|s|(\eta_X+o(1)).
+\]
+\bi{此时 $sS$ 的条目属于 $2^{-(b+h)}\Z$，而 $sG$ 的条目属于 $2^{31b-h}\Z$。令}
+{The entries of $sS$ lie in $2^{-(b+h)}\Z$ and those of $sG$ in $2^{31b-h}\Z$. Put}
+\[
+ t=\log_2(1+3\|J\|_F/\sqrt N)+(b+h)/(32b).
+\]
+\bi{取单位边长的等边三角形。其直径为 1，[3] 的三点谱归一化因子为 $3/2$，且 $D_N$ 有 $N^3$ 个条目。若 $sS\ne0$ 且 $t<1$，由 [3，式 (1.1)]，平面谱泛函上确界 $\mathsf P$ 满足}
+{Place the vertices at a unit equilateral triangle. Its diameter is one, the three-point value in [3] is $3/2$, and $D_N$ has $N^3$ entries. If $sS\ne0$ and $t<1$, equation (1.1) of [3] gives for the planar spectral supremum $\mathsf P$}
+\[
+ (1-t)\big(\tfrac32\log_2 N-\mathsf P(sS)\big)
+ \le3t\log_2 N+\tfrac32\log_2 3 .
+\]
+\bi{每项是三条边共享指标之积的线性像，谱值至多为 $\log_2(A_\ell B_\ell C_\ell)$。先取各项的直和，再在每个顶点合并输出。由 [3] 的单调性与取对数前的直和可加性，}
+{Each term is a linear restriction of the product of the three shared indices and has value at most $\log_2(A_\ell B_\ell C_\ell)$. Form their direct sum and merge the output at each vertex. Monotonicity and additivity before taking logarithms in [3] yield}
+\[
+ \mathsf P(sS)\le\tfrac32\log_2\sum_\ell(A_\ell B_\ell C_\ell)^{2/3}
+ \le\tfrac98\log_2 N.
+\]
+\bi{所以 $(1-t)3/8\le3t+o(1)$，即 $t\ge1/9-o(1)$。若 $t\ge1$，此界自动成立。若 $sS=0$，则 $sG$ 对角条目均为偶数，故 $\|J\|_F\ge\sqrt N$。由 $h/b\to0$ 得 $\|J\|_F/\sqrt N\ge c_*-o(1)$。再用 $sa_X\to1$ 和 $|s|\to1/e(\ff)$ 即得下界。}
+{Hence $(1-t)3/8\le3t+o(1)$, giving $t\ge1/9-o(1)$. This also holds if $t\ge1$. If $sS=0$, the diagonal entries of $sG$ are even, so $\|J\|_F\ge\sqrt N$. Since $h/b\to0$, we obtain $\|J\|_F/\sqrt N\ge c_*-o(1)$. Now use $sa_X\to1$ and $|s|\to1/e(\ff)$ for the lower bound.}\qedb
+
+\bi{本节只给出比较。构造满足 (T) 的逼近仍是开放问题。}
+{The comparison leaves open the construction of approximations satisfying (T).}
+\newpage
+\start{11}{\bi{算例：二次多项式的均值常数}{A quadratic example}}
+\bi{设 $r=1$，$f(t)=t^2+1$，$\lambda=1$。令 $\chi_4$ 为模 4 的非主特征。对奇素数 $p$，有 $\rho(p)=1+\chi_4(p)$，根均为单根。每个根唯一提升到模 $p^j$ 的根，故赋值恰为 $j\ge1$ 的概率是 $\rho(p)(1-1/p)p^{-j}$。对 $s>0$ 求和得}
+{Let $r=1$, $f(t)=t^2+1$ and $\lambda=1$. For the nonprincipal character $\chi_4$ modulo 4 and odd $p$, we have $\rho(p)=1+\chi_4(p)$. Each root is simple and lifts uniquely modulo $p^j$. The probability of valuation exactly $j\ge1$ is $\rho(p)(1-1/p)p^{-j}$. Summing for $s>0$ gives}
+\[
+ I_p(s)=\int_{\Z_p}|x^2+1|_p^s\dd x
+ =1-\frac{\rho(p)}p+
+ \frac{\rho(p)(1-1/p)}{p^{1+s}-1}.
+\]
+\bi{当 $p=2$ 时，赋值 0 和 1 的概率各半，所以 $I_2(s)=(1+2^{-s})/2$。代入 (3)，使用 $L(1,\chi_4)=\pi/4$ 及 $\zeta(2)=\pi^2/6$，得到}
+{At $p=2$ the valuations 0 and 1 are equally likely, so $I_2(s)=(1+2^{-s})/2$. Substituting in (3) and using $L(1,\chi_4)=\pi/4$ and $\zeta(2)=\pi^2/6$ gives}
+\[
+ Z_f(1)=\frac32\prod_{p>2}(1+\chi_4(p)/p)^{-1}
+ =\frac32\,\frac{(1-2^{-2})\zeta(2)}{L(1,\chi_4)}
+ =\frac{3\pi}4 .
+\]
+\bi{对 $Z_f$ 作对数求导，利用 $M_{1,f}=-Z_f'(1)$，得到全体二次式的 (P) 所预言的极限}
+{Logarithmic differentiation and $M_{1,f}=-Z_f'(1)$ yield the following prediction under (P) for all admissible quadratics.}
+\[
+ \boxed{\displaystyle 2L\,\Ex W_1(n^2+1)\ \longrightarrow\
+ \frac{3\pi}4\left(\frac{\log2}{3}+
+ \sum_{p\equiv1\bmod4}\frac{2p\log p}{(p^2-1)(p-1)}\right).}
+\]
+\bi{右侧的和绝对收敛。在第 6 节取 $q=2$，则 $g(t)=t^2+4$，$g_1(t)=4t^2+4t+5$，剩余的 $g(2n)=4(n^2+1)$ 恒为合数。再取 $q=3$ 可插值提取斜率。反向恢复素数计数仍需要第 7 节的变换。}
+{The series converges absolutely. For $q=2$ in Section 6 we get $g(t)=t^2+4$ and $g_1(t)=4t^2+4t+5$. The remaining $g(2n)=4(n^2+1)$ is always composite. Taking $q=3$ as well recovers the slope by interpolation. Recovering the prime count still requires the transformations of Section 7.}
+\begin{center}
+\includegraphics[width=.93\linewidth]{paper/divisor.pdf}
+\end{center}
+{\small\lab{\bi{图 1}{Figure 1.}}
+\bi{实线为 $1\le k\le12$ 时的 $W_1(kp)$。虚线为固定 $k$、素数 $p\to\infty$ 时的极限 $(\log k)/k$。在 $k=1$ 处三个值均为零。}
+{Solid curves show $W_1(kp)$ for $1\le k\le12$. The dashed curve is the limit $(\log k)/k$ as the prime $p\to\infty$ with $k$ fixed. All three values vanish at $k=1$.}}
+\newpage
+\start{12}{\bi{形式化范围与参考文献}{Formalization and references}}
+\bi{配套仓库的 \mref{formal/Transfer.lean} 使用 Lean 4.36.0 和 Mathlib。以下说明形式化结论如何对应纸面证明。所有极限序列只涉及充分大的 $X$，初始有限项可按需补齐。}
+{The accompanying \mref{formal/Transfer.lean} uses Lean 4.36.0 and Mathlib. We describe how the formal statements relate to the proof. Only sufficiently large $X$ matter for limits. The initial finite segments can be filled in consistently.}
+
+\head{\bi{机器检查的内容}{Machine-checked components}}
+\bi{\mref{product\_pos\_iff} 给出乘积严格为正的充要条件。三个 \mref{lift} 引理处理第 6 节的代入恒等式、模辅助素数的根和非零类。\mref{isolate\_zero} 验证有限和中剔除非零类的代数步骤。\mref{row\_recovery} 和 \mref{coeff\_limit} 对任意阶数证明插值及系数的极限传递。\mref{recover\_bound} 给出节点有间隔时的插值误差界，\mref{averaged\_zero} 从抽象误差界和一列足够小的误差推出目标误差为零。\mref{spectral\_threshold} 只验证第 10 节得到 $1/9$ 的线性不等式。}
+{\mref{product\_pos\_iff} characterizes positivity of the product. Three \mref{lift} lemmas handle evaluation, roots at the auxiliary prime and nonzero classes in Section 6. \mref{isolate\_zero} checks finite subtraction of the nonzero branches. The lemmas \mref{row\_recovery} and \mref{coeff\_limit} prove interpolation and coefficient convergence in arbitrary degree. \mref{recover\_bound} gives an error bound for separated nodes and \mref{averaged\_zero} deduces zero defect from an abstract bound with arbitrarily small errors at unbounded cutoffs. The lemma \mref{spectral\_threshold} verifies only the linear inequality giving $1/9$ in Section 10.}
+
+\bi{在 \mref{transfer} 中，序列 $P,A,B$ 分别表示减去极限常数后的三个统计量。\mref{Generated} 允许对一族序列作有限线性组合，各项可独立沿趋于无穷的指标取值，系数有有限极限，余项趋于零。该定理从以下三项假设推出三族序列趋零的等价性。}
+{In \mref{transfer}, the sequences $P,A,B$ denote the three statistics minus their proposed limits. The predicate \mref{Generated} permits finite combinations with cofinal reindexings, convergent coefficients and a vanishing remainder. The theorem proves equivalence of the three family-wide vanishing assertions under the following hypotheses.}
+
+\lab{1\quad\mref{FromFibres}}
+\bi{枚举 $\kk$，在 $K\le X^{1/8}$ 时取 $(R_X(\kk)-\CF\Nu(\kk))K^{-\lambda}\prod_i\log k_i$，否则为零。第 3 至 5 节提供可和控制、逐项表示和趋零余项。}
+{Enumerate $\kk$ and use $(R_X(\kk)-\CF\Nu(\kk))K^{-\lambda}\prod_i\log k_i$ for $K\le X^{1/8}$ and zero otherwise. Sections 3--5 supply summable domination, the individual representations and a vanishing remainder.}
+
+\lab{2\quad\mref{LiftData}}
+\bi{取 $(\calP_X-\calP_\infty)/\dx$。其 $r$ 次项系数为中心化的 $B$，在 $\log q_j$ 处的值由 (8)、(9) 表为中心化的 $A$ 的组合。}
+{Use $(\calP_X-\calP_\infty)/\dx$. Its coefficient of degree $r$ is the centred $B$. By (8) and (9), its values at $\log q_j$ are generated by the centred $A$.}
+
+\lab{3\quad\mref{Siftable}}
+\bi{第 7 节用固定模数的中心化 $B$ 组合，按任意给定的精度逼近中心化的 $P$。}
+{Section 7 approximates the centred $P$ to arbitrary accuracy by combinations of centred $B$ with fixed modulus.}
+
+\head{\bi{待形式化的部分}{Scope and limitations}}
+\bi{三个假设对具体数论序列的验证仍为纸面证明，包括筛界、局部积分与尾项。定理 5 和 6 未整体形式化。有限计算仅检验若干恒等式。本稿尚未经过同行评审，不主张优先权，也未证明 Bateman–Horn 猜想。}
+{The three hypotheses for the actual arithmetic sequences, including the sieve, local integrals and tails, remain paper proofs. Theorems 5 and 6 are not fully formalized. Finite tests check selected identities only. This draft has not been peer reviewed and claims neither priority nor a proof of Bateman--Horn.}
+
+\head{\bi{参考文献}{References}}
+{\small
+[1] S. L. Aletheia-Zomlefer, L. Fukshansky, S. R. Garcia.
+\href{https://www1.claremontmckenna.edu/pages/faculty/lenny/papers/bateman-horn.pdf}{The Bateman--Horn conjecture: Heuristics, history, and applications}. Thm.~5.4.3.
+
+[2] S. Drappeau, G. Tenenbaum. \href{https://tenenb.perso.math.cnrs.fr/PPP/diviseurs.pdf}{Lois de répartition des diviseurs des entiers friables}. Math. Z. 288 (2018), 1299--1326.
+
+[3] OpenAI. \href{https://mathcommunity.github.io/oai-math-revised/papers/Arithmetic-tensor-geometry-December-11-2026/paper.pdf}{Arithmetic tensor geometry}. December 2026 preprint, Thm.~1.1, Eq.~(1.1).
+
+[4] X. Ji. \href{https://arxiv.org/abs/2612.37578}{An exponential sum theory of the Bateman--Horn conjecture}. arXiv:2612.37578 (2026).
+
+[5] K. Zhang, Y. Zeng, Y. Wang. \href{https://arxiv.org/abs/2612.24952}{The local--global reflection conjecture, I}. arXiv:2612.24952 (2026).
+\par}
+\end{document}
